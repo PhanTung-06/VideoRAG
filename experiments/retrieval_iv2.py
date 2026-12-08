@@ -2,7 +2,7 @@
 
 Every corpus video gets two features from InternVideo2-Stage2 1B (224p, 4 frames):
   * visual: 4 frames, one from the middle of each of 4 equal segments
-            (same sampling as retrieval/interface.py);
+            (same sampling as retrieval/models/InternVideo2/interface.py);
   * textual: the video transcript, embedded with InternVideo2's text encoder.
 A query q is scored against video v as
 
@@ -11,7 +11,7 @@ A query q is scored against video v as
 and videos are ranked by that score (alpha = 0.5, fixed before looking at results).
 
 Steps (run inside the videorag_iv2 env from the repo root):
-  extract         query features (howto100m_query_text, as retrieval/interface.py),
+  extract         query features (howto100m_query_text, as retrieval/models/InternVideo2/interface.py),
                   visual features and whole-transcript features   -> features.pkl
   extract_chunks  transcript feature = mean over ~38-token windows -> features.pkl['script_chunk']
                   The text encoder truncates at 40 tokens, so 'script' only sees the start

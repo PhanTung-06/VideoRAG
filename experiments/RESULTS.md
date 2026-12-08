@@ -12,7 +12,7 @@ LVLM: **Qwen2.5-VL-3B-Instruct** và **InternVL2.5-8B**. Cả hai model đều c
 | Gold video | `videos[0]` | `videos[0]` |
 
 - **Retrieval:** dùng InternVideo2-Stage2_1B-224p-f4 (checkpoint chính chủ).
-  - Feature visual: 4 frame ở giữa 4 đoạn, giống `retrieval/interface.py`.
+  - Feature visual: 4 frame ở giữa 4 đoạn, giống `retrieval/models/InternVideo2/interface.py`.
   - Feature textual: transcript được chia thành các cửa sổ khoảng 38 token, mã hoá từng cửa sổ bằng text encoder của InternVideo2 rồi lấy trung bình (tối đa 32 cửa sổ).
   - Điểm ensemble: `α·text + (1−α)·visual`, với **α = 0.5 cố định trước**, nằm trong khoảng 0.5–0.7 mà paper khuyến nghị.
 - **Generation:** k = 1 video, greedy decoding, `max_new_tokens=1024`.
