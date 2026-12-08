@@ -3,9 +3,7 @@
 [![Paper](https://img.shields.io/badge/arXiv-2501.05874-b31b1b)](https://arxiv.org/abs/2501.05874)
 [![Python](https://img.shields.io/badge/Python-3.8%2B-orange)](https://www.python.org/downloads/release/python-380/)
 
-🚀 **Welcome to the official repository of** [**VideoRAG: Retrieval-Augmented Generation over Video Corpus**](https://arxiv.org/abs/2501.05874)!
-
-> **Fork này** bổ sung một bản tái hiện quy mô nhỏ của paper (Qwen2.5-VL-3B, InternVL2.5-8B, tự cài lại frame selection) và một web demo. Cách cài đặt, training, chạy thực nghiệm và demo: xem [Get Started](#-get-started). Kết quả: [`experiments/RESULTS.md`](experiments/RESULTS.md).
+> Repo này dựa trên code gốc của nhóm tác giả paper [**VideoRAG: Retrieval-Augmented Generation over Video Corpus**](https://arxiv.org/abs/2501.05874) ([starsuzi/VideoRAG](https://github.com/starsuzi/VideoRAG)), và bổ sung một bản tái hiện quy mô nhỏ (Qwen2.5-VL-3B, InternVL2.5-8B, tự cài lại frame selection) cùng một web demo. Cách cài đặt, training, chạy thực nghiệm và demo: xem [Get Started](#-get-started). Kết quả: [`experiments/RESULTS.md`](experiments/RESULTS.md).
 
 ## 🔍 What is VideoRAG?
 
