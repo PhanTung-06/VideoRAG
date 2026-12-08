@@ -1,0 +1,254 @@
+{
+  "experiments/results/generation/synthetic/Qwen2.5-VL-3B-Instruct/Naive.json:1796195169.363667": {
+    "ROUGE-L": 0.16407,
+    "BLEU-4": 0.03197,
+    "BERTScore": 0.86349,
+    "n": 513
+  },
+  "experiments/results/generation/synthetic/Qwen2.5-VL-3B-Instruct/Oracle-V.json:1796195876.998355": {
+    "ROUGE-L": 0.29188,
+    "BLEU-4": 0.08165,
+    "BERTScore": 0.89337,
+    "n": 513
+  },
+  "experiments/results/generation/synthetic/Qwen2.5-VL-3B-Instruct/Oracle-VT.json:1796196520.417904": {
+    "ROUGE-L": 0.31384,
+    "BLEU-4": 0.08806,
+    "BERTScore": 0.89764,
+    "n": 513
+  },
+  "experiments/results/generation/wikihow/Qwen2.5-VL-3B-Instruct/Naive.json:1796196606.51577": {
+    "ROUGE-L": 0.16325,
+    "BLEU-4": 0.01694,
+    "BERTScore": 0.84114,
+    "n": 142
+  },
+  "experiments/results/generation/wikihow/Qwen2.5-VL-3B-Instruct/Oracle-V.json:1796196819.401302": {
+    "ROUGE-L": 0.24806,
+    "BLEU-4": 0.04429,
+    "BERTScore": 0.87912,
+    "n": 142
+  },
+  "experiments/results/generation/wikihow/Qwen2.5-VL-3B-Instruct/Oracle-VT.json:1796196974.158726": {
+    "ROUGE-L": 0.24149,
+    "BLEU-4": 0.04617,
+    "BERTScore": 0.87288,
+    "n": 142
+  },
+  "experiments/results/generation/synthetic/Qwen2.5-VL-3B-Instruct/TextVideoRAG.json:1796197298.815039": {
+    "ROUGE-L": 0.23463,
+    "BLEU-4": 0.05415,
+    "BERTScore": 0.88186,
+    "n": 513
+  },
+  "experiments/results/generation/synthetic/Qwen2.5-VL-3B-Instruct/VideoRAG-V.json:1796197945.480259": {
+    "ROUGE-L": 0.28486,
+    "BLEU-4": 0.07677,
+    "BERTScore": 0.89171,
+    "n": 513
+  },
+  "experiments/results/generation/synthetic/Qwen2.5-VL-3B-Instruct/VideoRAG-VT.json:1796198561.416586": {
+    "ROUGE-L": 0.30071,
+    "BLEU-4": 0.08268,
+    "BERTScore": 0.8953,
+    "n": 513
+  },
+  "experiments/results/generation/wikihow/Qwen2.5-VL-3B-Instruct/TextVideoRAG.json:1796198646.515499": {
+    "ROUGE-L": 0.21441,
+    "BLEU-4": 0.04067,
+    "BERTScore": 0.86194,
+    "n": 142
+  },
+  "experiments/results/generation/wikihow/Qwen2.5-VL-3B-Instruct/VideoRAG-V.json:1796198853.012185": {
+    "ROUGE-L": 0.23129,
+    "BLEU-4": 0.04003,
+    "BERTScore": 0.87316,
+    "n": 142
+  },
+  "experiments/results/generation/wikihow/Qwen2.5-VL-3B-Instruct/VideoRAG-VT.json:1796199018.022505": {
+    "ROUGE-L": 0.22151,
+    "BLEU-4": 0.04281,
+    "BERTScore": 0.86621,
+    "n": 142
+  },
+  "experiments/results/generation/synthetic/InternVL2_5-8B/Naive.json:1796265791.034312": {
+    "ROUGE-L": 0.11772,
+    "BLEU-4": 0.02288,
+    "BERTScore": 0.84949,
+    "n": 513
+  },
+  "experiments/results/generation/synthetic/InternVL2_5-8B/TextVideoRAG.json:1796265828.854803": {
+    "ROUGE-L": 0.27899,
+    "BLEU-4": 0.07313,
+    "BERTScore": 0.89116,
+    "n": 513
+  },
+  "experiments/results/generation/synthetic/InternVL2_5-8B/VideoRAG-V.json:1796266299.481584": {
+    "ROUGE-L": 0.34226,
+    "BLEU-4": 0.09999,
+    "BERTScore": 0.90399,
+    "n": 513
+  },
+  "experiments/results/generation/synthetic/InternVL2_5-8B/VideoRAG-VT.json:1796266646.643031": {
+    "ROUGE-L": 0.32317,
+    "BLEU-4": 0.09649,
+    "BERTScore": 0.8982,
+    "n": 513
+  },
+  "experiments/results/generation/synthetic/InternVL2_5-8B/Oracle-V.json:1796266887.415457": {
+    "ROUGE-L": 0.35194,
+    "BLEU-4": 0.10289,
+    "BERTScore": 0.90678,
+    "n": 513
+  },
+  "experiments/results/generation/synthetic/InternVL2_5-8B/Oracle-VT.json:1796267130.033028": {
+    "ROUGE-L": 0.33292,
+    "BLEU-4": 0.10034,
+    "BERTScore": 0.90181,
+    "n": 513
+  },
+  "experiments/results/generation/wikihow/InternVL2_5-8B/Naive.json:1796267202.341741": {
+    "ROUGE-L": 0.16673,
+    "BLEU-4": 0.01866,
+    "BERTScore": 0.84475,
+    "n": 142
+  },
+  "experiments/results/generation/wikihow/InternVL2_5-8B/TextVideoRAG.json:1796267230.424196": {
+    "ROUGE-L": 0.20878,
+    "BLEU-4": 0.03486,
+    "BERTScore": 0.85998,
+    "n": 142
+  },
+  "experiments/results/generation/wikihow/InternVL2_5-8B/VideoRAG-V.json:1796267539.472933": {
+    "ROUGE-L": 0.22718,
+    "BLEU-4": 0.03978,
+    "BERTScore": 0.86799,
+    "n": 142
+  },
+  "experiments/results/generation/wikihow/InternVL2_5-8B/VideoRAG-VT.json:1796267740.81197": {
+    "ROUGE-L": 0.20744,
+    "BLEU-4": 0.03669,
+    "BERTScore": 0.85946,
+    "n": 142
+  },
+  "experiments/results/generation/wikihow/InternVL2_5-8B/Oracle-V.json:1796268022.557341": {
+    "ROUGE-L": 0.24071,
+    "BLEU-4": 0.04568,
+    "BERTScore": 0.87344,
+    "n": 142
+  },
+  "experiments/results/generation/wikihow/InternVL2_5-8B/Oracle-VT.json:1796268228.130934": {
+    "ROUGE-L": 0.22247,
+    "BLEU-4": 0.03988,
+    "BERTScore": 0.86533,
+    "n": 142
+  },
+  "experiments/results/generation/synthetic/Qwen2.5-VL-3B-Instruct_fs/VideoRAG-V.json:1796286896.744093": {
+    "ROUGE-L": 0.28597,
+    "BLEU-4": 0.07636,
+    "BERTScore": 0.89142,
+    "n": 513
+  },
+  "experiments/results/generation/synthetic/Qwen2.5-VL-3B-Instruct_fs/VideoRAG-VT.json:1796286968.664751": {
+    "ROUGE-L": 0.30176,
+    "BLEU-4": 0.08281,
+    "BERTScore": 0.89539,
+    "n": 513
+  },
+  "experiments/results/generation/synthetic/Qwen2.5-VL-3B-Instruct_fs/Oracle-V.json:1796285539.945378": {
+    "ROUGE-L": 0.28708,
+    "BLEU-4": 0.07864,
+    "BERTScore": 0.89202,
+    "n": 513
+  },
+  "experiments/results/generation/synthetic/Qwen2.5-VL-3B-Instruct_fs/Oracle-VT.json:1796285707.712193": {
+    "ROUGE-L": 0.3172,
+    "BLEU-4": 0.09019,
+    "BERTScore": 0.89851,
+    "n": 513
+  },
+  "experiments/results/generation/synthetic/Qwen2.5-VL-3B-Instruct_uniformnp/Oracle-V.json:1796284959.037488": {
+    "ROUGE-L": 0.29114,
+    "BLEU-4": 0.08072,
+    "BERTScore": 0.89346,
+    "n": 513
+  },
+  "experiments/results/generation/wikihow/Qwen2.5-VL-3B-Instruct_fs/VideoRAG-V.json:1796287086.447076": {
+    "ROUGE-L": 0.23107,
+    "BLEU-4": 0.03922,
+    "BERTScore": 0.87271,
+    "n": 142
+  },
+  "experiments/results/generation/wikihow/Qwen2.5-VL-3B-Instruct_fs/VideoRAG-VT.json:1796287105.486619": {
+    "ROUGE-L": 0.21848,
+    "BLEU-4": 0.04047,
+    "BERTScore": 0.86569,
+    "n": 142
+  },
+  "experiments/results/generation/wikihow/Qwen2.5-VL-3B-Instruct_fs/Oracle-V.json:1796285860.078657": {
+    "ROUGE-L": 0.24975,
+    "BLEU-4": 0.04368,
+    "BERTScore": 0.87907,
+    "n": 142
+  },
+  "experiments/results/generation/wikihow/Qwen2.5-VL-3B-Instruct_fs/Oracle-VT.json:1796285905.475556": {
+    "ROUGE-L": 0.23983,
+    "BLEU-4": 0.04627,
+    "BERTScore": 0.87328,
+    "n": 142
+  },
+  "experiments/results/generation/wikihow/Qwen2.5-VL-3B-Instruct_uniformnp/Oracle-V.json:1796285112.199129": {
+    "ROUGE-L": 0.24617,
+    "BLEU-4": 0.04465,
+    "BERTScore": 0.87848,
+    "n": 142
+  },
+  "experiments/results/generation/synthetic/Qwen2.5-VL-3B-Instruct_fsret/VideoRAG-V.json:1796287810.252193": {
+    "ROUGE-L": 0.28541,
+    "BLEU-4": 0.07635,
+    "BERTScore": 0.89217,
+    "n": 513
+  },
+  "experiments/results/generation/synthetic/Qwen2.5-VL-3B-Instruct_fsret/VideoRAG-VT.json:1796288403.098876": {
+    "ROUGE-L": 0.30211,
+    "BLEU-4": 0.08372,
+    "BERTScore": 0.89496,
+    "n": 513
+  },
+  "experiments/results/generation/wikihow/Qwen2.5-VL-3B-Instruct_fsret/VideoRAG-V.json:1796288643.566722": {
+    "ROUGE-L": 0.22677,
+    "BLEU-4": 0.03767,
+    "BERTScore": 0.87213,
+    "n": 142
+  },
+  "experiments/results/generation/wikihow/Qwen2.5-VL-3B-Instruct_fsret/VideoRAG-VT.json:1796288793.578643": {
+    "ROUGE-L": 0.22169,
+    "BLEU-4": 0.04175,
+    "BERTScore": 0.8665,
+    "n": 142
+  },
+  "experiments/results/generation/synthetic/Qwen2.5-VL-3B-Instruct_random/VideoRAG-V.json:1796349203.461633": {
+    "ROUGE-L": 0.24719,
+    "BLEU-4": 0.05963,
+    "BERTScore": 0.88233,
+    "n": 513
+  },
+  "experiments/results/generation/synthetic/Qwen2.5-VL-3B-Instruct_random/VideoRAG-VT.json:1796349767.071837": {
+    "ROUGE-L": 0.24628,
+    "BLEU-4": 0.05926,
+    "BERTScore": 0.8806,
+    "n": 513
+  },
+  "experiments/results/generation/wikihow/Qwen2.5-VL-3B-Instruct_random/VideoRAG-V.json:1796350028.745797": {
+    "ROUGE-L": 0.13301,
+    "BLEU-4": 0.01121,
+    "BERTScore": 0.84315,
+    "n": 142
+  },
+  "experiments/results/generation/wikihow/Qwen2.5-VL-3B-Instruct_random/VideoRAG-VT.json:1796350176.814644": {
+    "ROUGE-L": 0.13051,
+    "BLEU-4": 0.01113,
+    "BERTScore": 0.83645,
+    "n": 142
+  }
+}

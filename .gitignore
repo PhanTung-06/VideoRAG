@@ -169,3 +169,20 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+
+# ---- VideoRAG reproduction (experiments/, webdemo/): large, machine-specific or regenerable
+# Downloaded YouTube videos (~14 GB): experiments/run_all.sh download
+datasets/videos/
+# InternVideo2 checkpoint: gated on Hugging Face, not redistributable
+checkpoints/
+# Paths of one machine: copy experiments/env.local.sh.example
+experiments/env.local.sh
+experiments/logs/
+# Per-video CLIP features (~356 MB): experiments/fs/candidates.py
+experiments/fs/cands/
+# Demo index: webdemo/build_index.py
+webdemo/index/
+webdemo/logs/
+webdemo/.gradio_tmp/
+# Gradio share-tunnel certificate
+.gradio/

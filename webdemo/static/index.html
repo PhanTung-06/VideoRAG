@@ -1,0 +1,286 @@
+<!doctype html>
+<!--
+  VideoRAG demo UI, served by webdemo/app.py at "/". Plain HTML + JS, no build step.
+  Flow: the form posts to api/ask and reads the Server-Sent Events stream:
+    retrieval -> top-5 table, video player, 32-frame strip (api/frames), transcript (api/transcript)
+    start/token/done -> streamed answers ("main" = chosen method, "naive" = optional comparison)
+  All URLs are relative, so the page also works behind a reverse proxy or SSH tunnel.
+-->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VideoRAG Demo</title>
+<style>
+/* Colours are tokens on :root, redefined for dark mode below. */
+:root {
+  --bg: #f6f7f9; --card: #ffffff; --ink: #1d2433; --muted: #667085; --line: #e4e7ec;
+  --accent: #1f6feb; --accent-soft: #e8f0fe; --good: #12805c; --bad: #c4320a; --naive: #8a8f98;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0f1218; --card: #171b23; --ink: #e6e9ef; --muted: #98a2b3; --line: #2a303c;
+          --accent: #5b9bff; --accent-soft: #1b2a44; --good: #3ccf91; --bad: #ff7a59; --naive: #8a8f98; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+       font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 24px 16px 48px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; margin-bottom: 18px; }
+h1 { font-size: 24px; margin: 0; letter-spacing: -0.01em; }
+.sub { color: var(--muted); font-size: 14px; }
+.status { margin-left: auto; display: flex; gap: 8px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+.pill { border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; background: var(--card); }
+.dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; background: var(--naive); vertical-align: 1px; }
+.dot.ok { background: var(--good); } .dot.no { background: var(--bad); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.ask { display: flex; gap: 8px; }
+.ask input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 11px 14px; border-radius: 10px;
+             border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.ask input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+button { font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+.primary { background: var(--accent); color: #fff; border: none; padding: 0 22px; font-weight: 600; }
+.primary:disabled { opacity: .55; cursor: wait; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.chip { font-size: 13px; padding: 3px 10px; border-radius: 999px; }
+.chip:hover { border-color: var(--accent); color: var(--accent); }
+.opts { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin-top: 12px; font-size: 14px; color: var(--muted); }
+.opts select { font: inherit; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.opts input[type=range] { width: 120px; vertical-align: middle; }
+.steps { display: flex; gap: 8px; margin: 18px 0 12px; flex-wrap: wrap; }
+.step { flex: 1; min-width: 200px; display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+        border-radius: 10px; border: 1px solid var(--line); background: var(--card); font-size: 14px; color: var(--muted); }
+.step b { color: var(--ink); }
+.step .n { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700;
+           background: var(--line); color: var(--muted); flex: none; }
+.step.active .n { background: var(--accent); color: #fff; animation: pulse 1.2s infinite; }
+.step.done .n { background: var(--good); color: #fff; }
+.step .t { margin-left: auto; font-family: var(--mono); font-size: 12px; }
+@keyframes pulse { 50% { opacity: .5; } }
+.grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+.label { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+video { width: 100%; border-radius: 8px; background: #000; aspect-ratio: 16/9; }
+.vtitle { font-weight: 600; margin: 10px 0 2px; }
+.vmeta { font-size: 13px; color: var(--muted); }
+.scores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+.score { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+.score .k { font-size: 12px; color: var(--muted); } .score .v { font-family: var(--mono); font-size: 15px; font-weight: 600; }
+.strip { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 6px; }
+.strip img { height: 56px; border-radius: 4px; flex: none; }
+.strip .ph { font-size: 13px; color: var(--muted); padding: 16px 0; }
+details { margin-top: 12px; font-size: 14px; }
+summary { cursor: pointer; color: var(--muted); }
+.transcript { max-height: 200px; overflow: auto; font-size: 13px; color: var(--muted); background: var(--bg);
+              padding: 10px; border-radius: 8px; margin-top: 8px; white-space: pre-wrap; }
+table.top { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+table.top td, table.top th { padding: 5px 6px; border-bottom: 1px solid var(--line); text-align: left; }
+table.top th { color: var(--muted); font-weight: 600; }
+table.top td.num { font-family: var(--mono); text-align: right; } table.top th.num { text-align: right; }
+table.top tr.sel td { color: var(--accent); font-weight: 600; }
+table.top tr { cursor: pointer; } table.top tr:hover td { background: var(--accent-soft); }
+.answer { white-space: normal; min-height: 80px; }
+.answer.streaming::after { content: "▍"; color: var(--accent); animation: pulse 1s infinite; }
+.answer p { margin: 0 0 8px; }
+.ans-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.tag { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); }
+.tag.naive { background: var(--line); color: var(--muted); }
+.ans-head .t { margin-left: auto; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.naive-card { margin-top: 16px; }
+.err { color: var(--bad); font-size: 14px; }
+.empty { color: var(--muted); text-align: center; padding: 48px 16px; }
+.prompt { font-family: var(--mono); font-size: 12px; white-space: pre-wrap; background: var(--bg); padding: 8px; border-radius: 6px; max-height: 160px; overflow: auto; }
+footer { margin-top: 28px; font-size: 12px; color: var(--muted); }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>VideoRAG Demo</h1>
+    <span class="sub">Retrieval-Augmented Generation over Video Corpus</span>
+    <div class="status">
+      <span class="pill"><span class="dot" id="st-enc"></span>InternVideo2</span>
+      <span class="pill"><span class="dot" id="st-llm"></span><span id="st-model">LVLM</span></span>
+      <span class="pill" id="st-n">… video</span>
+    </div>
+  </header>
+
+  <div class="card">
+    <form class="ask" id="form">
+      <input id="q" autocomplete="off" placeholder="Nhập câu hỏi tiếng Anh, ví dụ: How to make vegan pancakes" />
+      <button class="primary" id="go" type="submit">Hỏi</button>
+    </form>
+    <div class="chips" id="examples"></div>
+    <div class="opts">
+      <label>Method
+        <select id="method">
+          <option value="VideoRAG-VT">VideoRAG-VT (frame + transcript)</option>
+          <option value="VideoRAG-V">VideoRAG-V (chỉ frame)</option>
+          <option value="Naive">Naïve (không retrieval)</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="cmp" checked> So sánh với Naïve</label>
+      <label>α (Text) <input type="range" id="alpha" min="0" max="1" step="0.1" value="0.5"> <span id="alphav">0.5</span></label>
+    </div>
+  </div>
+
+  <div class="steps">
+    <div class="step" id="s1"><span class="n">1</span><span><b>Retrieval</b> · InternVideo2 tìm video liên quan</span><span class="t" id="s1t"></span></div>
+    <div class="step" id="s2"><span class="n">2</span><span><b>Generation</b> · LVLM trả lời từ video</span><span class="t" id="s2t"></span></div>
+  </div>
+
+  <div id="empty" class="card empty">Nhập câu hỏi hoặc chọn một ví dụ để bắt đầu.</div>
+
+  <div class="grid hidden" id="result">
+    <div class="card" id="video-card">
+      <p class="label">Video được retrieve (top-1)</p>
+      <video id="player" controls preload="metadata"></video>
+      <div class="vtitle" id="vtitle"></div>
+      <div class="vmeta" id="vmeta"></div>
+      <div class="scores">
+        <div class="score"><div class="k">Text + Visual</div><div class="v" id="sc-all"></div></div>
+        <div class="score"><div class="k">sim(q, Text)</div><div class="v" id="sc-t"></div></div>
+        <div class="score"><div class="k">sim(q, Visual)</div><div class="v" id="sc-v"></div></div>
+      </div>
+      <p class="label">32 frame đưa vào LVLM</p>
+      <div class="strip" id="strip"><span class="ph">Đang lấy frame…</span></div>
+      <details id="tr-box"><summary>Transcript</summary><div class="transcript" id="transcript">…</div></details>
+      <details open><summary>Top-5 video (bấm để xem)</summary>
+        <table class="top"><thead><tr><th>#</th><th>Video</th><th class="num">Score</th></tr></thead><tbody id="top"></tbody></table>
+      </details>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="ans-head"><span class="tag" id="main-tag">VideoRAG-VT</span><span class="t" id="main-t"></span></div>
+        <div class="answer" id="main-ans"></div>
+        <details><summary>Prompt gửi LVLM</summary><div class="prompt" id="main-prompt"></div></details>
+      </div>
+      <div class="card naive-card hidden" id="naive-card">
+        <div class="ans-head"><span class="tag naive">Naïve · không retrieval</span><span class="t" id="naive-t"></span></div>
+        <div class="answer" id="naive-ans"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Pipeline theo paper VideoRAG (arXiv 2501.05874): score = α·sim(q, Text) + (1−α)·sim(q, Visual), top-1 video, 32 frame uniform (1 fps), greedy decoding.
+    Corpus: video HowTo100M của Synthetic QA và WikiHowQA. Câu hỏi nên bằng tiếng Anh và thuộc dạng “how-to”.
+  </footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+// results: top-5 of the last retrieval; text: streamed answer text per target.
+const state = { results: [], text: { main: '', naive: '' } };
+
+function esc(s) { return s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function md(s) {  // minimal markdown: paragraphs, line breaks, **bold**
+  return esc(s).split(/\n{2,}/).map(p => '<p>' + p.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>') + '</p>').join('');
+}
+function fmtDur(s) { s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function setStep(id, cls, t) { const el = $(id); el.className = 'step ' + (cls || ''); if (t !== undefined) $(id + 't').textContent = t; }
+
+// Header status (encoder / vLLM up?, model, corpus size) and example chips; refreshed every 15 s.
+async function loadInfo() {
+  try {
+    const r = await (await fetch('api/info')).json();
+    $('st-n').textContent = r.n_videos + ' video';
+    $('st-model').textContent = r.model.split('/').pop();
+    $('st-enc').className = 'dot ' + (r.status.encoder ? 'ok' : 'no');
+    $('st-llm').className = 'dot ' + (r.status.vllm ? 'ok' : 'no');
+    if ($('examples').children.length) return;
+    r.examples.forEach(q => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = q;
+      b.onclick = () => { $('q').value = q; ask(); }; $('examples').appendChild(b);
+    });
+  } catch (e) { $('st-n').textContent = 'mất kết nối server'; }
+}
+
+// Show one retrieved video. selected = the top-1 video that the LVLM actually sees;
+// clicking another row of the top-5 only previews it.
+function showVideo(r, selected) {
+  $('player').src = 'video/' + r.id + '.mp4';
+  $('vtitle').textContent = r.title || r.id;
+  $('vmeta').textContent = `YouTube ID ${r.id} · ${fmtDur(r.duration)}` + (r.has_transcript ? '' : ' · không có transcript');
+  $('sc-all').textContent = r.score.toFixed(3); $('sc-t').textContent = r.text.toFixed(3); $('sc-v').textContent = r.visual.toFixed(3);
+  [...$('top').children].forEach((tr, i) => tr.className = state.results[i].id === r.id ? 'sel' : '');
+  $('strip').innerHTML = '<span class="ph">Đang lấy frame…</span>';
+  fetch('api/frames/' + r.id).then(x => x.json()).then(d => {
+    if ($('player').src.indexOf(r.id) < 0) return;
+    $('strip').innerHTML = d.frames.map(f => `<img src="${f.src}" title="${f.t}s" alt="frame ${f.t}s">`).join('');
+  });
+  $('transcript').textContent = '…';
+  fetch('api/transcript/' + r.id).then(x => x.json()).then(d => { $('transcript').textContent = d.transcript || '(không có transcript)'; });
+  $('video-card').querySelector('.label').textContent = selected ? 'Video được retrieve (top-1) · đưa vào LVLM' : 'Đang xem video trong top-5 (LVLM chỉ dùng top-1)';
+}
+
+function render(target) {
+  const el = $(target + '-ans'); el.innerHTML = md(state.text[target]);
+}
+
+// Send the question and consume the SSE stream (fetch + reader, since EventSource cannot POST).
+async function ask() {
+  const query = $('q').value.trim(); if (!query) return;
+  const method = $('method').value, cmp = $('cmp').checked && method !== 'Naive';
+  $('go').disabled = true; $('empty').classList.add('hidden'); $('result').classList.remove('hidden');
+  $('video-card').classList.toggle('hidden', method === 'Naive');
+  $('naive-card').classList.toggle('hidden', !cmp);
+  $('main-tag').textContent = method === 'Naive' ? 'Naïve · không retrieval' : method;
+  state.text = { main: '', naive: '' };
+  ['main', 'naive'].forEach(t => { $(t + '-ans').innerHTML = ''; $(t + '-ans').classList.add('streaming'); $(t + '-t').textContent = ''; });
+  $('main-prompt').textContent = '';
+  setStep('s1', method === 'Naive' ? '' : 'active', method === 'Naive' ? 'bỏ qua' : '');
+  setStep('s2', method === 'Naive' ? 'active' : '', '');
+  const t0 = performance.now();
+  try {
+    const resp = await fetch('api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query, method, alpha: parseFloat($('alpha').value), compare_naive: cmp }) });
+    if (!resp.ok) throw new Error(await resp.text());
+    const reader = resp.body.getReader(), dec = new TextDecoder(); let buf = '';
+    while (true) {
+      const { value, done } = await reader.read(); if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf('\n\n')) >= 0) {
+        const line = buf.slice(0, i); buf = buf.slice(i + 2);
+        if (line.startsWith('data: ')) handle(JSON.parse(line.slice(6)), t0);
+      }
+    }
+  } catch (e) {
+    $('main-ans').innerHTML = `<span class="err">Lỗi: ${esc(String(e.message || e))}</span>`;
+  }
+  ['main', 'naive'].forEach(t => $(t + '-ans').classList.remove('streaming'));
+  $('go').disabled = false;
+}
+
+// One SSE event from app.py (see its docstring for the event types).
+function handle(ev, t0) {
+  if (ev.type === 'retrieval') {
+    state.results = ev.results;
+    setStep('s1', 'done', ev.seconds.toFixed(2) + ' s'); setStep('s2', 'active');
+    $('top').innerHTML = ev.results.map((r, i) =>
+      `<tr><td>${i + 1}</td><td>${esc(r.title || r.id)}</td><td class="num">${r.score.toFixed(3)}</td></tr>`).join('');
+    [...$('top').children].forEach((tr, i) => tr.onclick = () => showVideo(ev.results[i], i === 0));
+    showVideo(ev.results[0], true);
+  } else if (ev.type === 'start') {
+    if (ev.target === 'main') $('main-prompt').textContent = ev.prompt;
+  } else if (ev.type === 'token') {
+    state.text[ev.target] += ev.text; render(ev.target);
+  } else if (ev.type === 'done') {
+    $(ev.target + '-ans').classList.remove('streaming'); $(ev.target + '-t').textContent = ev.seconds + ' s';
+    if (ev.target === 'main') setStep('s2', 'done', ((performance.now() - t0) / 1000).toFixed(1) + ' s');
+  } else if (ev.type === 'error') {
+    const el = $(ev.target + '-ans'); el.classList.remove('streaming');
+    el.innerHTML += `<div class="err">Lỗi: ${esc(ev.message)}</div>`;
+    if (ev.target === 'main') setStep('s2', '');
+  }
+}
+
+$('form').onsubmit = e => { e.preventDefault(); ask(); };
+$('alpha').oninput = () => $('alphav').textContent = parseFloat($('alpha').value).toFixed(1);
+loadInfo(); setInterval(loadInfo, 15000);
+</script>
+</body>
+</html>
