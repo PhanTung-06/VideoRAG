@@ -1,8 +1,10 @@
 # Kế hoạch thực nghiệm VideoRAG (arXiv 2501.05874), quy mô nhỏ
 
-Mục tiêu: có bảng kết quả so sánh được với Table 1/Table 2 của paper trước tối 03/12.
+Mục tiêu: có bảng kết quả so sánh được với Table 1/Table 2 của paper.
 
-## 1. Hiện trạng (đã kiểm tra 02/12)
+> Đây là kế hoạch lập trước khi chạy. Cách chạy lại xem [`experiments/README.md`](experiments/README.md) và [`webdemo/README.md`](webdemo/README.md); kết quả xem [`experiments/RESULTS.md`](experiments/RESULTS.md). Thực nghiệm cuối cùng làm thêm hai việc mà kế hoạch này chưa có: chạy InternVL2.5-8B và tự cài lại frame selection.
+
+## 1. Hiện trạng ban đầu
 
 | Hạng mục | Tình trạng |
 |---|---|
@@ -21,7 +23,7 @@ Mục tiêu: có bảng kết quả so sánh được với Table 1/Table 2 củ
 1. **Synthetic QA, chạy đủ (534 câu, 178 video).** Corpus nhỏ sẵn nên chạy hết được, retrieval cũng chạy trên toàn corpus. Đây là bảng sát paper nhất.
 2. **WikiHowQA, lấy tập con 150 câu (seed 0).** Corpus gồm 3 video liên quan đầu tiên của mỗi câu, khoảng 450 video (gold là `videos[0]`, các video còn lại là distractor khó). Câu nào gold video đã bị xoá khỏi YouTube thì bỏ.
 3. **LVLM: Qwen2.5-VL-3B.** Paper có báo cáo model này nên so được số trực tiếp, và nó nhanh nhất. Chỉ dùng model này, không chạy thêm model khác.
-4. **Sinh bằng vLLM (env `tfttcl-vllm`, batch, `gpu_memory_utilization≈0.35`).** Code HF gốc chạy từng mẫu với `max_new_tokens=1024`, ước tính mất khoảng 10 giây/mẫu. Với 6 method trên khoảng 680 câu, tổng cộng khoảng 4000 lượt sinh, tức hơn 11 giờ trên GPU dùng chung, quá sát deadline. vLLM chạy batch thì xong trong khoảng 1 giờ. Nếu vLLM lỗi thì quay về HF với `sdpa` và chạy batch.
+4. **Sinh bằng vLLM (env `tfttcl-vllm`, batch, `gpu_memory_utilization≈0.35`).** Code HF gốc chạy từng mẫu với `max_new_tokens=1024`, ước tính mất khoảng 10 giây/mẫu. Với 6 method trên khoảng 680 câu, tổng cộng khoảng 4000 lượt sinh, tức hơn 11 giờ trên GPU dùng chung. vLLM chạy batch thì xong trong khoảng 1 giờ. Nếu vLLM lỗi thì quay về HF với `sdpa` và chạy batch.
 
 ### Method sẽ chạy (theo độ ưu tiên)
 
@@ -34,16 +36,7 @@ Mục tiêu: có bảng kết quả so sánh được với Table 1/Table 2 củ
 | Bỏ | TextRAG BM25/DPR, TextImageRAG | Cần dựng index Wikipedia/ảnh, tốn công mà không phải đóng góp chính |
 | Bỏ | Frame selection học được (MLP + k-means) | Repo chưa release, phải tự train scorer. Chỉ làm nếu dư thời gian |
 
-## 3. Lịch chạy
-
-| Thời gian | Việc |
-|---|---|
-| 02/12 chiều (khoảng 3 giờ) | Tải video ở background (178 + khoảng 450, 8 luồng). Tải Qwen2.5-VL-3B, InternVideo2, bert-large. Sửa code (sdpa, đường dẫn, TextVideoRAG, retrieval ensemble, runner vLLM). Smoke test 5 mẫu |
-| 02/12 tối, chạy qua đêm | Trích feature InternVideo2 (4 frame/video, khoảng 1 giây/video). Chạy retrieval. Chạy sinh cho 2 dataset × 6 method |
-| 03/12 sáng | Chấm ROUGE-L / BLEU-4 / BERTScore. Quét α |
-| 03/12 chiều | Dự phòng, viết bảng so sánh với paper |
-
-## 4. Kết quả mong đợi để đối chiếu (Qwen2.5-VL-3B, paper Table 1; ROUGE-L / BLEU-4 / BERTScore)
+## 3. Kết quả mong đợi để đối chiếu (Qwen2.5-VL-3B, paper Table 1; ROUGE-L / BLEU-4 / BERTScore)
 
 | Method | WikiHowQA | Synthetic |
 |---|---|---|
@@ -56,7 +49,7 @@ Mục tiêu: có bảng kết quả so sánh được với Table 1/Table 2 củ
 Retrieval (Table 2, R@1/5/10): Visual 0.054/0.193/0.288, Textual 0.088/0.302/0.388, Ensemble 0.103/0.311/0.442.
 Corpus của mình nhỏ hơn nên recall tuyệt đối sẽ cao hơn paper. Thứ cần kiểm chứng là thứ tự Ensemble > Textual > Visual.
 
-## 5. Rủi ro
+## 4. Rủi ro
 
 - **Video HowTo100M bị xoá hoặc private** (thường 15–30%): bỏ các câu đó và báo cáo số câu thực tế đã dùng.
 - **YouTube chặn bot hoặc giới hạn tốc độ**: giảm số luồng, thêm `--sleep-interval`. Nếu cần thì dùng cookies của trình duyệt.
