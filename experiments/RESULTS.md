@@ -208,6 +208,4 @@ Xem `experiments/README.md`. Toàn bộ các bước nằm trong `experiments/ru
 experiments/run_all.sh data download retrieval gen internvl random fs eval   # hoặc: experiments/run_all.sh all
 ```
 
-Slide báo cáo: `experiments/slides/VideoRAG_bao_cao_15phut.pptx` (slide 12–16 dựng lại bằng `experiments/slides/build.py`).
-
 Output nằm trong `experiments/results/`, gồm `generation/<dataset>/<model>/<method>.json`, `retrieval/<dataset>/report*.json` và `generation/table.md`.

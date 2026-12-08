@@ -186,3 +186,5 @@ webdemo/logs/
 webdemo/.gradio_tmp/
 # Gradio share-tunnel certificate
 .gradio/
+# Report slides and slide-building scripts (kept locally, not published)
+experiments/slides/

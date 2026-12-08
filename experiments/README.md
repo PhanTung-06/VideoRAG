@@ -3,7 +3,6 @@
 Thư mục này tái hiện paper *VideoRAG: Retrieval-Augmented Generation over Video Corpus* (arXiv 2501.05874) ở quy mô nhỏ. Thực nghiệm dùng lại code của repo (`retrieval/`, `generation/`) ở những chỗ có thể, và bổ sung những phần repo còn thiếu.
 
 - **Kết quả và nhận xét:** [`RESULTS.md`](RESULTS.md).
-- **Bản tổng hợp để làm slide** (khác paper ở đâu, kết quả ra sao, giải thích từng con số): [`slides/ket_qua_thuc_nghiem.md`](slides/ket_qua_thuc_nghiem.md).
 - **Web demo** dùng cùng pipeline: [`../webdemo/README.md`](../webdemo/README.md).
 
 ## Pipeline
@@ -67,8 +66,7 @@ experiments/
 ├── results/
 │   ├── retrieval/<dataset>/  features.pkl, report*.json, query2videos_*.json
 │   └── generation/<dataset>/<run>/<method>.json, scores.json, table.md
-├── logs/                     log của từng lần chạy; dl_err_<id>.txt = video tải lỗi
-└── slides/                   tài liệu và script dựng slide báo cáo (không thuộc pipeline)
+└── logs/                     log của từng lần chạy; dl_err_<id>.txt = video tải lỗi
 ```
 
 ## Môi trường
